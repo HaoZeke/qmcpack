@@ -1146,6 +1146,14 @@ message(STATUS "Ready to parse QMCPACK source tree")
 
 add_subdirectory(external_codes)
 add_subdirectory(src)
+
+# A program that embeds QMCPACK builds its own targets against the libraries above.
+set(QMC_EMBED_SOURCE_DIR
+    ""
+    CACHE PATH "Directory with a CMakeLists.txt of targets that link QMCPACK's libraries")
+if(QMC_EMBED_SOURCE_DIR)
+  add_subdirectory(${QMC_EMBED_SOURCE_DIR} embed)
+endif()
 if(QMC_DOXYGEN)
   add_subdirectory(doxygen)
 endif(QMC_DOXYGEN)
