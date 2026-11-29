@@ -671,6 +671,18 @@ bool QMCMain::setMCWalkers(xmlXPathContextPtr context_)
   return true;
 }
 
+bool QMCMain::executeFurtherQMCSection(xmlNodePtr cur)
+{
+  if (!particle_set_pool_ || !psi_pool_ || !ham_pool_ || xml_doc_stack_.empty())
+    throw UniformCommunicateError("QMCMain::executeFurtherQMCSection needs a completed execute()");
+  const std::string cname((const char*)cur->name);
+  if (cname != "qmc")
+    throw UniformCommunicateError("QMCMain::executeFurtherQMCSection takes a <qmc/> node, got <" + cname + "/>");
+  const bool success = executeQMCSection(cur);
+  qmc_common.qmc_counter++;
+  return success;
+}
+
 bool QMCMain::executeQMCSection(xmlNodePtr cur, bool reuse)
 {
   std::string target("e");

@@ -49,6 +49,16 @@ public:
 
   ParticleSetPool& getParticlePool() { return *particle_set_pool_; }
 
+  /** execute one more <qmc/> section after execute() has returned
+   * @param cur qmc xml node, owned by the caller
+   * @return true, if the section is successfully executed.
+   *
+   * The particle sets, wavefunctions and Hamiltonians built by execute() are reused and the walkers
+   * continue from the last section. A host that embeds QMCMain extends a run this way, for instance
+   * until an error bar is small enough, without building them again.
+   */
+  bool executeFurtherQMCSection(xmlNodePtr cur);
+
 private:
   /// project description
   ProjectData my_project_;
