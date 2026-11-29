@@ -431,7 +431,7 @@ void test_J1_spline(const DynamicCoordinateKind kind_selected)
   // and not transferred back. Overwrite the host copy, so that a consumer reading it in place of the device
   // copy fails the ratio checks below. Without a device the target regions run on the host and the host
   // copy is the data, so it is left alone.
-  if (const auto& vp_ei_table = vp.getDistTable(ei_table_index);
+  if (const auto& vp_ei_table = vp.getDistTableAB(ei_table_index);
       kind_selected == DynamicCoordinateKind::DC_POS_OFFLOAD && omp_get_num_devices() > 0 &&
       (vp_ei_table.getModes() & DTModes::MW_EVALUATE_RESULT_NO_TRANSFER_TO_HOST))
   {
