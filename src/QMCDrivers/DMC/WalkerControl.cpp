@@ -39,6 +39,7 @@ enum WC_Timers
   WC_prebalance,
   WC_copyWalkers,
   WC_recomputing,
+  WC_allreduce_arrival,
   WC_allreduce,
   WC_loadbalance,
   WC_send,
@@ -50,6 +51,7 @@ TimerNameList_t<WC_Timers> WalkerControlTimerNames = {{WC_branch, "WalkerControl
                                                       {WC_prebalance, "WalkerControl::pre-loadbalance"},
                                                       {WC_copyWalkers, "WalkerControl::copyWalkers"},
                                                       {WC_recomputing, "WalkerControl::recomputing"},
+                                                      {WC_allreduce_arrival, "WalkerControl::allreduce-arrival"},
                                                       {WC_allreduce, "WalkerControl::allreduce"},
                                                       {WC_loadbalance, "WalkerControl::loadbalance"},
                                                       {WC_send, "WalkerControl::send"},
@@ -64,6 +66,7 @@ WalkerControl::WalkerControl(Communicate& c, RandomBase<FullPrecRealType>& rng, 
       SwapMode(0),
       use_nonblocking_(true),
       debug_disable_branching_(false),
+      profile_allreduce_arrival_(false),
       my_timers_(getGlobalTimerManager(), WalkerControlTimerNames, timer_level_medium),
       saved_num_walkers_sent_(0)
 {
@@ -278,6 +281,11 @@ void WalkerControl::computeCurData(const UPtrVector<MCPWalker>& walkers, std::ve
   else
     curData[LE_MAX + rank_num_] = num_total_copies; // node num of walkers after local branching
 
+  if (profile_allreduce_arrival_)
+  {
+    ScopedTimer arrival_timer(my_timers_[WC_allreduce_arrival]);
+    myComm.barrier();
+  }
   {
     ScopedTimer allreduce_timer(my_timers_[WC_allreduce]);
     myComm.allreduce(curData);
@@ -570,6 +578,7 @@ bool WalkerControl::put(xmlNodePtr cur)
   ParameterSet params;
   params.add(use_nonblocking_, "use_nonblocking", {true});
   params.add(debug_disable_branching_, "debug_disable_branching", {false});
+  params.add(profile_allreduce_arrival_, "profile_allreduce_arrival", {false});
 
   try
   {
@@ -584,6 +593,8 @@ bool WalkerControl::put(xmlNodePtr cur)
   app_log() << "    Using " << (use_nonblocking_ ? "non-" : "") << "blocking send/recv" << std::endl;
   if (debug_disable_branching_)
     app_log() << "    Disable branching for debugging as the user input request." << std::endl;
+  if (profile_allreduce_arrival_)
+    app_log() << "    Profile walker reduction with an MPI barrier before each call." << std::endl;
   return true;
 }
 

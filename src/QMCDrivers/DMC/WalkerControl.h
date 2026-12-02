@@ -186,6 +186,8 @@ private:
   bool use_nonblocking_;
   ///disable branching for debugging
   bool debug_disable_branching_;
+  /// Time a barrier before the walker collective during a diagnostic run.
+  bool profile_allreduce_arrival_;
   ///ensemble properties
   MCDataType<FullPrecRealType> ensemble_property_;
   ///timers
