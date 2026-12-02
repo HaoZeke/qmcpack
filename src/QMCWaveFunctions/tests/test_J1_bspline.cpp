@@ -435,7 +435,7 @@ void test_J1_spline(const DynamicCoordinateKind kind_selected)
   {
     const auto& vp_ei_table = vp.getDistTableAB(ei_table_index);
     REQUIRE(vp_ei_table.getModes() & DTModes::MW_EVALUATE_RESULT_NO_TRANSFER_TO_HOST);
-    const size_t num_values = vp.getMultiWalkerRefPctls().size() * vp_ei_table.getPerTargetPctlStrideSize();
+    const size_t num_values = (vp.getTotalNum() + vp_clone.getTotalNum()) * vp_ei_table.getPerTargetPctlStrideSize();
     REQUIRE(num_values > 0);
     auto* host_r_dr = const_cast<RealType*>(vp_ei_table.getMultiWalkerDataPtr());
     REQUIRE(host_r_dr != nullptr);
