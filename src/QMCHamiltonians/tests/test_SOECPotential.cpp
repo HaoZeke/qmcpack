@@ -185,8 +185,8 @@ void doSOECPotentialTest(bool use_VPs, bool ragged_jobs = false)
   if (ragged_jobs)
   {
     const Real outside_cutoff = so_ecp_comp->getRmax() + 1;
-    elec2.R[0] = {outside_cutoff, 0, 0};
-    elec2.R[1] = {0, outside_cutoff, 0};
+    elec2.R[0]                = {outside_cutoff, 0, 0};
+    elec2.R[1]                = {0, outside_cutoff, 0};
   }
   so_ecp.addComponent(0, std::move(so_ecp_comp));
   UPtr<OperatorBase> so_ecp2_ptr = so_ecp.makeClone(elec2, *psi_clone);
@@ -315,9 +315,6 @@ TEST_CASE("SOECPotential", "[hamiltonian]")
   doSOECPotentialTest(false);
 }
 
-TEST_CASE("SOECPotential no-VP fallback with ragged job counts", "[hamiltonian]")
-{
-  doSOECPotentialTest(false, true);
-}
+TEST_CASE("SOECPotential no-VP fallback with ragged job counts", "[hamiltonian]") { doSOECPotentialTest(false, true); }
 
 } // namespace qmcplusplus
