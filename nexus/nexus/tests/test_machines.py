@@ -1286,6 +1286,10 @@ def test_job_run_command():
     if testing.global_data['job_ref_table']:
         print('\n\n')
     #end if
+    for partition in ('rome', 'genoa', 'gpu_a100', 'gpu_h100'):
+        for shape in ('n1', 'n1_p1', 'n2', 'n2_t2', 'n2_t2_p2', 'n2_t2_e'):
+            job_run_ref[f'snellius_{partition}', shape] = 'srun --cpu-bind=cores --mpi=pmix test.x'
+
     job_inputs_orig = obj(
         n1        = obj(nodes=1),
         n1_p1     = obj(nodes=1,processes_per_node=1),
@@ -2191,6 +2195,26 @@ export ENV_VAR=1
 export OMP_NUM_THREADS=1
 srun -N 2 -n 64 test.x
 ''',
+        )
+
+    for partition, cores in (('rome', 128), ('genoa', 192), ('gpu_a100', 72), ('gpu_h100', 64)):
+        gpu_line = '#SBATCH --gpus-per-node=4\n' if partition.startswith('gpu_') else ''
+        job_write_ref[f'snellius_{partition}'] = (
+            '#!/bin/bash\n'
+            f'#SBATCH -p {partition}\n'
+            '#SBATCH -J jobname\n'
+            '#SBATCH -t 06:30:00\n'
+            '#SBATCH -N 2\n'
+            f'#SBATCH --ntasks={2 * cores}\n'
+            '#SBATCH --cpus-per-task=1\n'
+            '#SBATCH -o test.out\n'
+            '#SBATCH -e test.err\n'
+            '#SBATCH --export=ALL\n'
+            f'#SBATCH --ntasks-per-node={cores}\n'
+            f'{gpu_line}\n'
+            'export ENV_VAR=1\n'
+            'export OMP_NUM_THREADS=1\n'
+            'srun --cpu-bind=cores --mpi=pmix test.x\n'
         )
 
     def process_job_file(jf):

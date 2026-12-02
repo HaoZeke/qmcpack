@@ -4993,6 +4993,68 @@ cd $SLURM_SUBMIT_DIR
 
 
 
+class Snellius(Supercomputer):
+    """Slurm profile for one Snellius partition."""
+
+    batch_capable = True
+
+    def __init__(self, partition, nodes, sockets, cores_per_socket, ram, gpus_per_node=0):
+        self.partition = partition
+        self.gpus_per_node = gpus_per_node
+        super().__init__(
+            nodes, sockets, cores_per_socket, ram, 1000,
+            'srun', 'sbatch', 'squeue', 'scancel', name=f'snellius_{partition}'
+        )
+
+    def pre_process_job(self, job):
+        if job.queue is not None and job.queue != self.partition:
+            raise ValueError(f'{self.name} uses the {self.partition} partition')
+        job.queue = self.partition
+
+    def post_process_job(self, job):
+        if job.gpus is None:
+            job.gpus = self.gpus_per_node
+        if not 0 <= job.gpus <= self.gpus_per_node or (self.gpus_per_node and not job.gpus):
+            raise ValueError(f'Invalid number of GPUs per node for {self.partition}: {job.gpus}')
+        if job.gpus and job.nodes > 1 and job.gpus != self.gpus_per_node:
+            raise ValueError('Multi-node GPU jobs on Snellius require four GPUs per node')
+
+        if 'cpu_bind' not in job.run_options:
+            job.run_options.add(cpu_bind='--cpu-bind=cores')
+        if 'mpi' not in job.run_options:
+            job.run_options.add(mpi='--mpi=pmix')
+        if job.gpus and job.gpus == job.processes_per_node and not job.serial:
+            if 'gpu_bind' not in job.run_options:
+                job.run_options.add(gpu_bind='--gpu-bind=single:1')
+            if 'gpus_per_task' not in job.run_options:
+                job.run_options.add(gpus_per_task='--gpus-per-task=1')
+
+    def write_job_header(self, job):
+        header = [
+            '#!/bin/bash',
+            f'#SBATCH -p {job.queue}',
+            f'#SBATCH -J {job.name}',
+            f'#SBATCH -t {job.sbatch_walltime()}',
+            f'#SBATCH -N {job.nodes}',
+            f'#SBATCH --ntasks={job.processes}',
+            f'#SBATCH --cpus-per-task={job.threads}',
+            f'#SBATCH -o {job.outfile}',
+            f'#SBATCH -e {job.errfile}',
+            f'#SBATCH --export={"ALL" if job.user_env else "NONE"}',
+        ]
+        if job.processes_per_node is not None:
+            header.append(f'#SBATCH --ntasks-per-node={job.processes_per_node}')
+        if job.gpus:
+            header.append(f'#SBATCH --gpus-per-node={job.gpus}')
+        if job.account is not None:
+            header.append(f'#SBATCH -A {job.account}')
+        for option in ('constraint', 'qos', 'reservation'):
+            value = getattr(job, option)
+            if value is not None:
+                header.append(f'#SBATCH --{option}={value}')
+        return '\n'.join(header) + '\n'
+
+
 #Known machines
 #  workstations
 for cores in range(1,128+1):
@@ -5000,6 +5062,10 @@ for cores in range(1,128+1):
 #end for
 #  supercomputers and clusters
 #            nodes sockets cores ram qslots  qlaunch  qsubmit     qstatus    qdelete
+Snellius('rome',     521, 2, 64, 224)
+Snellius('genoa',    737, 2, 96, 336)
+Snellius('gpu_a100',  63, 2, 36, 480, gpus_per_node=4)
+Snellius('gpu_h100',  88, 2, 32, 720, gpus_per_node=4)
 Leonardo(     3456,   1,    32,  512, 1000,   'srun',   'sbatch',  'squeue', 'scancel')
 Jaguar(      18688,   2,     8,   32,  100,  'aprun',     'qsub',   'qstat',    'qdel')
 Kraken(       9408,   2,     6,   16,  100,  'aprun',     'qsub',   'qstat',    'qdel')
