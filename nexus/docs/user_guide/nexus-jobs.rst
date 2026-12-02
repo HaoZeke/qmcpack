@@ -45,6 +45,35 @@ You can override the global machine or account on a single job:
    job(machine='polaris', account='ABC123', nodes=2, app='qmcpack')
 
 
+Jobs on Snellius
+----------------
+
+Select the machine for your Slurm partition. Use ``snellius_rome`` or
+``snellius_genoa`` for CPU jobs, and ``snellius_gpu_a100`` or
+``snellius_gpu_h100`` for GPU jobs. Set ``account`` when the job needs a
+different allocation from your Slurm default.
+
+For a QMCPACK run with one rank per H100 and four threads per rank, use
+
+.. code-block:: python
+
+   job(
+       machine='snellius_gpu_h100',
+       nodes=2,
+       processes_per_node=4,
+       threads=4,
+       gpus=4,
+       minutes=15,
+       app='qmcpack',
+       )
+
+The GPU profiles request four GPUs per node by default. Set ``gpus`` to
+use fewer GPUs on a single node. A smaller per-node request for a
+multi-node job requires ``sub_options='--exclusive'``. Slurm charges for
+all GPUs in an exclusive allocation. See the
+`Snellius Slurm guidance <https://servicedesk.surf.nl/wiki/plugins/viewsource/viewpagesrc.action?pageId=128909328>`__.
+
+
 Attaching Jobs to Simulations
 -----------------------------
 

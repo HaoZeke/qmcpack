@@ -70,3 +70,17 @@ def test_snellius_rejects_partial_multinode_gpu_request():
             processes_per_node=1,
             gpus=1,
         )
+
+
+def test_snellius_allows_partial_multinode_gpu_request_with_exclusive_nodes():
+    machine = Machine.get("snellius_gpu_h100")
+    job = Job(
+        machine=machine.name,
+        nodes=2,
+        processes_per_node=1,
+        gpus=1,
+        sub_options="--exclusive",
+        app_command="qmcpack nio.xml",
+    )
+    assert "#SBATCH --gpus-per-node=1\n" in machine.write_job(job)
+    assert machine.sub_command(job).startswith("sbatch --exclusive ")

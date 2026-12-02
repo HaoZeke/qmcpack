@@ -5017,7 +5017,8 @@ class Snellius(Supercomputer):
         if not 0 <= job.gpus <= self.gpus_per_node or (self.gpus_per_node and not job.gpus):
             raise ValueError(f'Invalid number of GPUs per node for {self.partition}: {job.gpus}')
         if job.gpus and job.nodes > 1 and job.gpus != self.gpus_per_node:
-            raise ValueError('Multi-node GPU jobs on Snellius require four GPUs per node')
+            if '--exclusive' not in job.sub_options.write().split():
+                raise ValueError('Multi-node GPU jobs on Snellius require four GPUs per node or --exclusive')
 
         if 'cpu_bind' not in job.run_options:
             job.run_options.add(cpu_bind='--cpu-bind=cores')
