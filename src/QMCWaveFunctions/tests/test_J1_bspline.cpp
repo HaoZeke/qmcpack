@@ -24,8 +24,13 @@
 #include <ResourceCollection.h>
 #include "QMCHamiltonians/NLPPJob.h"
 
+#include <algorithm>
 #include <cstdio>
+#include <limits>
 #include <string>
+#if defined(ENABLE_OFFLOAD)
+#include <omp.h>
+#endif
 
 
 // Uncomment to print information and values from the underlying functor
@@ -420,6 +425,23 @@ void test_J1_spline(const DynamicCoordinateKind kind_selected)
   std::vector<PosType> deltaV2{{0.02, 0.01, 0.03}, {0.02, 0.03, 0.01}, {0.03, 0.01, 0.02}};
 
   VirtualParticleSet::mw_makeMoves(vp_list, p_ref_list, {deltaV1, deltaV2}, {job1, job2}, false);
+
+#if defined(ENABLE_OFFLOAD)
+  // When no component asks for the virtual particle table on the host, the table is evaluated on the device
+  // and not transferred back. Overwrite the host copy, so that a consumer reading it in place of the device
+  // copy fails the ratio checks below. Without a device the target regions run on the host and the host
+  // copy is the data, so it is left alone.
+  if (kind_selected == DynamicCoordinateKind::DC_POS_OFFLOAD && omp_get_num_devices() > 0)
+  {
+    const auto& vp_ei_table = vp.getDistTableAB(ei_table_index);
+    REQUIRE(vp_ei_table.getModes() & DTModes::MW_EVALUATE_RESULT_NO_TRANSFER_TO_HOST);
+    const size_t num_values = vp.getMultiWalkerRefPctls().size() * vp_ei_table.getPerTargetPctlStrideSize();
+    REQUIRE(num_values > 0);
+    auto* host_r_dr = const_cast<RealType*>(vp_ei_table.getMultiWalkerDataPtr());
+    REQUIRE(host_r_dr != nullptr);
+    std::fill_n(host_r_dr, num_values, std::numeric_limits<RealType>::quiet_NaN());
+  }
+#endif
 
   std::vector<std::vector<ValueType>> nlpp_ratios(2);
   nlpp_ratios[0].resize(nknot);
