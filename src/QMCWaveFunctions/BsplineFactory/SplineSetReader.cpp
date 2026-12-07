@@ -26,6 +26,7 @@
 #endif
 #include "Message/CommOperators.h"
 #include "spline2/SplineUtils.h"
+#include "spline2/BsplineFootprintReport.hpp"
 #include "spline2/MultiBspline.hpp"
 #include "spline2/MultiBsplineSetter.hpp"
 #include "spline2/MultiBsplineOffloadMapper.hpp"
@@ -114,8 +115,11 @@ std::unique_ptr<SPOSet> SplineSetReader<ST>::create_spline_set(const std::string
     multi_splines_ptr = std::make_unique<MultiBspline<ST>>(xyz_grid, xyz_bc, num_splines);
 
   auto& multi_splines(*multi_splines_ptr);
+  const auto footprint_report = makeBsplineFootprintReport(multi_splines, distributed_ranks, host_shared_ranks,
+                                                           use_offload, device_shared_ranks);
   app_log() << "MEMORY " << multi_splines.sizeInByte() / (1 << 20) << " MB allocated "
             << "for the coefficients in 3D spline orbital representation" << std::endl;
+  app_log() << "  " << footprint_report.format() << std::endl;
 
 #if defined(HAVE_MPI) && defined(QMC_CCL)
   if (use_offload && distributed_ranks * device_shared_ranks > 1)

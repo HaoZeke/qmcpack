@@ -32,6 +32,7 @@
 #include "HybridRepCplx.h"
 #include "OneSplineOrbData.hpp"
 #include "spline2/SplineUtils.h"
+#include "spline2/BsplineFootprintReport.hpp"
 #include "Message/CommOperators.h"
 #include "Message/UniformCommunicateError.h"
 #include "spline2/MultiBspline.hpp"
@@ -177,8 +178,10 @@ std::unique_ptr<SPOSet> HybridRepSetReader<ST>::create_spline_set(const std::str
   auto multi_splines_ptr   = std::make_unique<MultiBspline<ST>>(xyz_grid, xyz_bc, num_splines);
 
   auto& multi_splines(*multi_splines_ptr);
+  const auto footprint_report = makeBsplineFootprintReport(multi_splines, 1, 1, false, 1);
   app_log() << "MEMORY " << multi_splines.sizeInByte() / (1 << 20) << " MB allocated "
             << "for the coefficients in 3D spline orbital representation" << std::endl;
+  app_log() << "  " << footprint_report.format() << std::endl;
 
   std::unique_ptr<BsplineSet> bspline;
   OptionalRef<HybridBase> hybridrep_ref;
