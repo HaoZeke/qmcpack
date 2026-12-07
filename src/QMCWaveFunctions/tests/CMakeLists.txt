@@ -122,6 +122,7 @@ set(SPOSET_SRC
     test_einset_LiH.cpp
     test_einset_spinor.cpp
     test_spline_applyrotation.cpp
+    test_spline_team_width.cpp
     test_CompositeSPOSet.cpp
     test_hybridrep.cpp
     test_pw.cpp

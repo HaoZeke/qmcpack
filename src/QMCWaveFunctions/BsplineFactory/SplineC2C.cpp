@@ -11,8 +11,8 @@
 
 
 #include "SplineC2C.h"
+#include "SplineTeamWidth.hpp"
 #include <algorithm>
-#include <cstdlib>
 #include "spline2/MultiBsplineEval.hpp"
 #include "spline2/MultiBsplineEval_OMPoffload.hpp"
 #include "QMCWaveFunctions/BsplineFactory/contraction_helper.hpp"
@@ -23,31 +23,6 @@
 
 namespace qmcplusplus
 {
-namespace
-{
-/** the team width a determinant ratio kernel should ask for.
- *
- * The kernel reduces one value per spline over a team, and the loop it splits gives a
- * team at most ChunkSizePerTeam splines. Asking for the compiler's default of 1024
- * threads for a team that has 512 or fewer values to reduce leaves most of them idle
- * through the reduction tree, so the width follows the work instead.
- *
- * The floor is 32, one warp on a CUDA device, because a narrower team cannot help:
- * the hardware schedules a warp at a time. QMCPACK_SPLINE_TEAM_WIDTH overrides the
- * result, which is what a sweep on a new device needs.
- */
-int ratioKernelTeamWidth(size_t work_per_team)
-{
-  int width = 32;
-  while (width < static_cast<int>(work_per_team) && width < 1024)
-    width *= 2;
-  if (const char* c = std::getenv("QMCPACK_SPLINE_TEAM_WIDTH"))
-    if (const int v = std::atoi(c); v > 0)
-      width = v;
-  return width;
-}
-} // namespace
-
 template<typename ST>
 SplineC2C<ST>::SplineC2C(const std::string& my_name,
                          size_t size,
