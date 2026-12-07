@@ -1,0 +1,23 @@
+# QMCPACK
+
+> High-performance open-source quantum Monte Carlo (QMC) electronic structure package for atoms, molecules, 2D nanomaterials, and solids.
+
+Version: 4.4.0
+Documentation: https://qmcpack.readthedocs.io/en/develop/
+Website: https://qmcpack.org/
+Source: https://github.com/QMCPACK/qmcpack
+
+## Manual Sections
+
+- [Introduction](introduction.html): Overview of QMCPACK capabilities and architecture.
+- [Features](features.html): VMC, DMC, RMC, AFQMC, batched GPU/OpenMP offload drivers, pseudopotentials, and wavefunction forms.
+- [Performance Portability](performance_portable.html): Unified batched drivers for CPUs, NVIDIA, AMD, and Intel GPUs.
+- [Installation](installation.html): CMake build configuration, compilers, MPI, HDF5, FFTW, and GPU offloading setup.
+- [Running QMCPACK](running.html): XML input execution, MPI/OpenMP parallelism, and checkpointing.
+- [Input Overview](input_overview.html): XML project, simulation cell, particleset, wavefunction, Hamiltonian, and driver blocks.
+- [Methods](methods.html): Variational Monte Carlo (VMC), Diffusion Monte Carlo (DMC), wavefunction optimization, and estimators.
+- [AFQMC](afqmc.html): Auxiliary-Field Quantum Monte Carlo workflows and inputs.
+- [Analyzing Results](analyzing.html): `qmca`, trace/stat analysis, and statistical error bars.
+- [Additional Tools & Nexus](additional_tools.html): Workflow automation with Nexus and converter tools (`pw2qmcpack`, `convert4qmc`, `convertpw4qmc`).
+- [Developer Guide](developing.html): Coding conventions, unit/integration testing, and architecture.
+- [Full Reference Index](llms-full.txt): Consolidated single-file summary of QMCPACK documentation topics and entry points.

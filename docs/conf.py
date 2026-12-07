@@ -21,7 +21,9 @@ project = "QMCPACK Manual"
 copyright = "2026, QMCPACK Developers"
 author = "QMCPACK Developers"
 
-# The full version, including alpha/beta/rc tags
+# The short X.Y version and full release string, including alpha/beta/rc tags
+version = "4.4.0"
+release = "4.4.0"
 
 
 # -- General configuration ---------------------------------------------------
@@ -29,6 +31,7 @@ author = "QMCPACK Developers"
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
+import importlib.util
 import os
 import sys
 
@@ -36,7 +39,12 @@ sys.path.append(os.path.abspath("extensions"))
 
 
 extensions = ["sphinxcontrib.bibtex", "sphinx_rtd_theme"]
+if importlib.util.find_spec("sphinx_sitemap") is not None:
+    extensions.append("sphinx_sitemap")
 bibtex_bibfiles = ["bibs/all.bib"]
+
+html_baseurl = "https://qmcpack.readthedocs.io/en/develop/"
+sitemap_url_scheme = "{link}"
 
 numfig = True
 
@@ -60,6 +68,7 @@ html_theme = "sphinx_rtd_theme"
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static"]
+html_extra_path = ["robots.txt", "llms.txt", "llms-full.txt"]
 
 html_css_files = [
     "custom.css",

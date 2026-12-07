@@ -1,0 +1,24 @@
+# QMCPACK — Full Documentation Index (v4.4.0)
+
+> QMCPACK is an open-source, high-performance ab initio quantum Monte Carlo (QMC) simulation code for computing the electronic structure of atoms, molecules, 2D nanomaterials, and crystalline solids on CPUs and GPUs.
+
+- Website: https://qmcpack.org/
+- Documentation: https://qmcpack.readthedocs.io/en/develop/
+- Repository: https://github.com/QMCPACK/qmcpack
+- Release Version: 4.4.0
+
+## Core Capabilities
+
+- **Quantum Monte Carlo Drivers**: Variational Monte Carlo (VMC), Diffusion Monte Carlo (DMC), Reptation Monte Carlo (RMC), Wavefunction Optimization (linear method, descent, hybrid), and Auxiliary-Field QMC (AFQMC).
+- **Performance-Portable Batched Architecture**: Unified `QMCDriverNew` / `VMCBatched` / `DMCBatched` crowd-based multi-walker (`mw_`) drivers targeting multicore CPUs and NVIDIA/AMD/Intel GPUs via OpenMP target offload, CUDA, HIP, and SYCL.
+- **Wavefunctions**: Slater-Jastrow (1-, 2-, and 3-body Jastrow factors), multi-determinant expansions (sCI / CIPSI), backflow, B-spline (`einspline`), LCAO Gaussian/Slater bases, and spin-orbit coupling.
+- **Hamiltonians & Estimators**: Local and non-local pseudopotentials (Casula T-moves), Ewald/MPC Coulomb interactions, energy density, spin density, static structure factor, 1RDM, and forward walking.
+- **Workflow & Conversion Tooling**: Nexus Python workflow manager (`nexus/`), Quantum ESPRESSO (`pw2qmcpack`), PySCF, GAMESS, VASP, and `qmca` statistical analysis utilities.
+
+## Documentation Map
+
+1. **Getting Started**: `introduction.html`, `features.html`, `citing.html`, `performance_portable.html`, `installation.html`, `running.html`.
+2. **Input & Physics Specification**: `units.html`, `input_overview.html`, `simulationcell.html`, `intro_wavefunction.html`, `hamiltonianobservable.html`, `methods.html`, `output_overview.html`, `analyzing.html`.
+3. **Specialized Wavefunctions & Methods**: `LCAO.html`, `sCI.html`, `spin_orbit.html`, `afqmc.html`.
+4. **Worked Labs & Examples**: `examples.html`, `lab_qmc_statistics.html`, `lab_qmc_basics.html`, `lab_advanced_molecules.html`, `lab_condensed_matter.html`, `lab_excited.html`, `lab_afqmc.html`.
+5. **Tools & Development**: `additional_tools.html`, `external_tools.html`, `design_features.html`, `developing.html`, `contributing.html`, `integration_tests.html`, `github_actions.rst`, `bibliography.html`.
