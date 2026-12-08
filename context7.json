@@ -1,0 +1,19 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "qmcpack",
+  "description": "Open-source ab initio quantum Monte Carlo package for electronic structure",
+  "folders": [
+    "src"
+  ],
+  "excludeFolders": [
+    "build",
+    "dist",
+    ".git",
+    "node_modules",
+    "__pycache__"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "LICENSE"
+  ]
+}
